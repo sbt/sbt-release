@@ -1,0 +1,6 @@
+# A real sbt 2 session puts a FailureWall (resumeFromFailure) after each
+# command; scripted does not. Add one explicitly so that a failed step
+# has to stop the release even when a FailureWall follows it.
+$ delete file
+-> ; release ; resumeFromFailure
+$ absent file
