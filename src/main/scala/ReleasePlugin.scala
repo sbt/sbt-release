@@ -193,15 +193,18 @@ object ReleasePlugin extends AutoPlugin {
 
         def filterFailure(f: State => State)(s: State): State = {
           s.remainingCommands match {
-            case FailureCommand :: tail => s.fail
+            // A step already failed: skip this step and keep the marker. Calling
+            // `s.fail` again would drop the marker when a FailureWall follows it
+            // (sbt 2 adds one for every command), and later steps would run.
+            case FailureCommand :: _ => s
             case _ => f(s)
           }
         }
 
         val removeFailureCommand = { (s: State) =>
           s.remainingCommands match {
-            case FailureCommand :: tail => s.copy(remainingCommands = tail)
-            case _ => s
+            case FailureCommand :: tail => s.copy(remainingCommands = tail, onFailure = st.onFailure).fail
+            case _ => s.copy(onFailure = st.onFailure)
           }
         }
 
@@ -217,7 +220,7 @@ object ReleasePlugin extends AutoPlugin {
 
         initialChecks.foreach(_(startState))
         Function.chain(
-          (process :+ removeFailureCommand).flatMap(Seq(_, failureCheck))
+          process.flatMap(Seq(_, failureCheck)) :+ removeFailureCommand
         )(startState)
       }
     }
