@@ -213,7 +213,7 @@ There are basically 2 ways to creating a new `ReleaseStep`:
 
 #### Defining your own release steps
 
-You can define your own state tansformation functions, just like *sbt-release* does, for example:
+You can define your own state transformation functions, just like *sbt-release* does, for example:
 
 ```scala
 val checkOrganization = ReleaseStep(action = st => {
